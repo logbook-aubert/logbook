@@ -467,7 +467,7 @@ $('#gear').onclick=()=>{
   <label>Restore a backup<textarea id="rTxt" placeholder="Paste backup text here"></textarea></label>
   <div class="in2"><label class="btn ghost file">Choose a file<input type="file" id="rFile" accept=".json,application/json" hidden></label><button class="btn go" id="rGo">Restore</button></div>
   <textarea id="out" hidden readonly aria-label="Text to copy"></textarea>
-  <p class="hint">${flights.length} flight${flights.length===1?'':'s'} on this device.</p>`);
+  <p class="hint">${flights.length} flight${flights.length===1?'':'s'} on this device · app version ${APPV}</p>`);
   $('#pOpen').onclick=()=>{closeSheet();renderPrint();show('print')};
   paintSync();
   const readSY=()=>{SY.url=tr($('#syU').value);SY.key=tr($('#syK').value);SY.err='';saveSY()};
@@ -500,14 +500,16 @@ function parseCrew(t){
   const r={};let m;
   if(m=t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d\d)\b/i))r.date=`${m[3]}-${pad(MON[m[1].toLowerCase()])}-${pad(+m[2])}`;
   if(m=t.match(/Flight\s*Number\s*[:;]?\s*([0-9OIl]{2,4})\b/i)||t.match(/FLT\s*#?\s*([0-9OIl]{2,4})\b/i))r.flt=m[1].replace(/O/g,'0').replace(/[Il]/g,'1');
-  if(m=t.match(/Origin\s*[:;]?\s*([A-Z]{3})\b/))r.dep=m[1];
-  if(m=t.match(/Destination\s*[:;]?\s*([A-Z]{3})\b/))r.arr=m[1];
-  if((!r.dep||!r.arr)&&(m=t.match(/FLT[^\n]*?\b([A-Z]{3})\s*[-–—]\s*([A-Z]{3})\b/))){r.dep=r.dep||m[1];r.arr=r.arr||m[2]}
-  if(m=t.match(/En\s*route\s*[:;]?\s*(\d{1,2})\s*[:.]\s*(\d{2})/i))r.block=(+m[1])*60+(+m[2]);
+  if(m=t.match(/Or[il1|]g[il1|]n\s*[:;.]?\s*([A-Z]{3})\b/i))r.dep=m[1].toUpperCase();
+  if(m=t.match(/Dest[il1|]nat[il1|]on\s*[:;.]?\s*([A-Z]{3})\b/i))r.arr=m[1].toUpperCase();
+  if((!r.dep||!r.arr)&&(m=t.match(/\b([A-Z]{3})\s*[-–—~]\s*([A-Z]{3})\b/))){r.dep=r.dep||m[1];r.arr=r.arr||m[2]}
+  if(m=t.match(/En\s*r?oute\s*[:;.]?\s*(\d{1,2})\s*[:.]\s*(\d{2})/i))r.block=(+m[1])*60+(+m[2]);
+  else{const ts=[...t.matchAll(/\b(\d{1,2})\s*[:.]\s*(\d{2})\s*\(\s*A\s*\)/gi)];if(ts.length>=3)r.block=(+ts[2][1])*60+(+ts[2][2])}
   if(m=t.match(/Tail\s*[:;]?\s*([A-Z0-9-]{2,7})\b/i))r.tail=m[1].toUpperCase();
   if(m=t.match(/Equipment\s*[:;]?\s*([A-Z0-9]{3})\b/i))r.eq=m[1].toUpperCase();
   return r;
 }
+const APPV='1.4';
 const KT='logbook.tails';let TAILS=load(KT,{})||{};
 function applyCrew(r){
   if(!r.dep&&!r.arr&&r.block==null){toast('Could not find flight details in this screenshot');return}
@@ -533,21 +535,33 @@ async function ocrWorker(){
   await ocrW.setParameters({tessedit_pageseg_mode:'4'});
   return ocrW;
 }
-async function prepImage(blob){
+async function prepImage(blob,mode){
   const bmp=await createImageBitmap(blob);const s=Math.min(2,1600/bmp.width);
   const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
   const x=c.getContext('2d');x.drawImage(bmp,0,0,c.width,c.height);
   const im=x.getImageData(0,0,c.width,c.height),d=im.data;let sum=0;
   for(let i=0;i<d.length;i+=4)sum+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
   const dark=sum/(d.length/4)<128;
-  for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);
-    const v=dark?(mx<110?255:Math.max(0,255-(mx-110)*2.2)):(mn>150?255:Math.min(255,mn*1.4));d[i]=d[i+1]=d[i+2]=v}
-  x.putImageData(im,0,0);return c;
+  for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),lum=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
+    const v=mode==='gray'?(dark?255-lum:lum):dark?(mx<110?255:Math.max(0,255-(mx-110)*2.2)):(mn>150?255:Math.min(255,mn*1.4));d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+  x.putImageData(im,0,0);c.info=`${bmp.width}×${bmp.height} ${dark?'dark':'light'}`;return c;
 }
 async function readShot(blob){
   closeSheet();toast(ocrW?'Reading screenshot…':'Reading screenshot… (first time: downloading the text reader)');
-  try{const w=await ocrWorker();const{data}=await w.recognize(await prepImage(blob));applyCrew(parseCrew(data.text||''))}
-  catch(e){toast('Could not read the screenshot'+(inClaude()?' (works in the installed app)':''))}
+  const tries=[];let c1=null;
+  try{const w=await ocrWorker();
+    for(const [mode,psm] of [['ink','4'],['gray','6'],['raw','6']]){
+      await w.setParameters({tessedit_pageseg_mode:psm});
+      const img=mode==='raw'?blob:await prepImage(blob,mode);if(mode==='ink')c1=img;
+      const{data}=await w.recognize(img);const t=data.text||'';const r=parseCrew(t);tries.push([mode,t]);
+      if(r.dep||r.arr||r.block!=null){await w.setParameters({tessedit_pageseg_mode:'4'});applyCrew(r);return}}
+    await w.setParameters({tessedit_pageseg_mode:'4'});
+  }catch(e){tries.push(['error',String(e&&e.message||e)]);if(!tries.length||!ocrW){toast('Could not read the screenshot'+(inClaude()?' (works in the installed app)':''));return}}
+  let prev='';try{if(c1){const s=document.createElement('canvas');s.width=300;s.height=Math.round(c1.height*300/c1.width);s.getContext('2d').drawImage(c1,0,0,s.width,s.height);prev=s.toDataURL('image/jpeg',.7)}}catch(e){}
+  openSheet(`<div class="sh-top"><h2>Couldn’t find the flight</h2><button class="link" id="close">Close</button></div>
+  <p class="hint">Take a screenshot of this page and send it to Claude so the reader can be fixed. App ${APPV}${c1?' · '+esc(c1.info):''}</p>
+  ${prev?`<img src="${prev}" alt="What the reader saw" style="width:120px;border:1px solid var(--line);border-radius:6px;margin-top:10px;float:right;margin-left:10px">`:''}
+  ${tries.map(([m,t])=>`<p class="hint"><b>${esc(m)}:</b> ${esc(t.replace(/\s+/g,' ').slice(0,350))||'(no text)'}</p>`).join('')}`);
 }
 async function pasteShot(){
   try{if(navigator.clipboard&&navigator.clipboard.read){const items=await navigator.clipboard.read();
