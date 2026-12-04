@@ -325,6 +325,7 @@ const NOAUTO='autocomplete="off" autocorrect="off" spellcheck="false"';
 /* registration suggestions: every registration ever entered, most recent first */
 function regChips(){
   const q=tr(D.reg).toUpperCase(),seen=new Set(),out=[];
+  if(/^\d{3}$/.test(q)&&tailReg(q)){const g=tailReg(q);seen.add(g);out.push(g)}
   for(let i=flights.length-1;i>=0&&out.length<8;i--){const f=flights[i],r=tr(f.reg).toUpperCase();
     if(!r||seen.has(r))continue;seen.add(r);
     if(q?(r.startsWith(q)&&r!==q):(out.length<6&&(!D.type||f.type===D.type)))out.push(r)}
@@ -345,7 +346,7 @@ const STEPS=[
   ()=>`${D.mode==='flight'?'<button type="button" class="btn ghost wide cv" data-cv="1">Paste CrewView screenshot</button><p class="hint">In CrewView: screenshot → Copy and Delete → tap the button.</p>':''}<h2>${isDay()?'Date of the day':'Flight date'}</h2><label>Date<input type="date" data-k="date" value="${esc(D.date)}"></label>${chips('date',[today(),addDays(today(),-1)],['Today','Yesterday'])}`,
   ()=>{const types=TYPES;
     return `<h2>Aircraft</h2><label>Aircraft type${inp('type','placeholder="Ex. B738" '+NOAUTO)}</label>${chips('type',types)}
-    ${D.tail?`<p class="hint">CrewView tail ${esc(D.tail)}${TAILS[D.tail]?' → '+esc(TAILS[D.tail]):': enter its registration once, the app will remember it.'}</p>`:''}<label>Registration${inp('reg','class="up" placeholder="GWSN" autocapitalize="characters" '+NOAUTO)}</label><div id="regSug">${regChips()}</div>`},
+    ${D.tail?`<p class="hint">CrewView tail ${esc(D.tail)}${tailReg(D.tail)?' → '+esc(tailReg(D.tail)):': not in the fleet list, enter its registration once and the app will remember it.'}</p>`:''}<label>Registration${inp('reg','class="up" placeholder="GWSN" autocapitalize="characters" '+NOAUTO)}</label><div id="regSug">${regChips()}</div>`},
   ()=>`<h2>Captain</h2><label>PIC name${inp('pic','placeholder="First Last" autocapitalize="words" '+NOAUTO)}</label><div id="picSug">${picChips()}</div>`,
   ()=>`<h2>First Officer</h2><label>FO name${inp('sic','placeholder="First Last" autocapitalize="words" '+NOAUTO)}</label><p class="hint">${me?'Your name is pre-filled; you can change it for this flight.':'Type your name: it will be pre-filled next time.'}</p>`,
   ()=>`<h2>${isDay()?'Legs':'Flight'}</h2>${D.legs.map((l,i)=>`<div class="leg">
@@ -509,13 +510,16 @@ function parseCrew(t){
   if(m=t.match(/Equipment\s*[:;]?\s*([A-Z0-9]{3})\b/i))r.eq=m[1].toUpperCase();
   return r;
 }
-const APPV='1.4';
+const APPV='1.7';
+/* WestJet tail number -> registration, from the B737 FOM section 1.5/1.6 (rev 048, Mar 2026) */
+const TAILTAB={"212":"FWCN","213":"GWBF","215":"GWBJ","216":"GWBT","217":"GWCM","218":"FWSF","219":"FWSO","220":"FWSV","221":"FWSX","222":"FWSY","223":"GWAZ","225":"GWJO","226":"FGWJ","227":"GCWJ","228":"FUWS","229":"GWJF","230":"FBWJ","233":"FMWJ","235":"GWBN","236":"GWBX","237":"GWCN","238":"GYWJ","239":"GMWJ","242":"GGWJ","243":"GWJG","246":"GQWJ","247":"GVWJ","248":"GUWJ","251":"FWSK","253":"FWSI","256":"GWSN","257":"GWSO","258":"GWSP","259":"GWSQ","261":"GSWJ","262":"FLWJ","263":"GWJT","265":"FKIW","266":"FIBW","301":"FRAX","302":"FNAX","303":"GXAX","305":"GRAX","306":"FRYV","307":"GCAM","308":"FNWD","309":"GZSG","310":"GEHF","311":"GAMQ","312":"FCTK","313":"GDDR","315":"FHCM","316":"GWLK","317":"GRAG","318":"FXWJ","319":"FEWJ","320":"GLWS","321":"FZWS","322":"FBWS","323":"GIWJ","325":"FQGG","326":"GPFT","327":"GTSW","328":"FXYK","329":"GFJD","330":"FIBA","331":"GXWJ","332":"GEWJ","333":"GUWS","335":"GKWJ","336":"GSWJ","337":"FKWS","338":"GRWS","339":"GWJJ","340":"GWJN","341":"GWJQ","342":"GWJU","343":"GWSB","345":"GWSI","346":"GWSJ","347":"GWSY","348":"GIZG","349":"GYYS","350":"GIIZ","351":"GKOX","352":"GLOM","353":"GMRO","355":"GFIG","356":"GERB","357":"GBEU","373":"GFVN","375":"GFJM","376":"GFVX","377":"GFJO","378":"GFJQ","379":"GFVE","380":"GJKK","381":"GISM","382":"GYLP","383":"GLVU","385":"GXJR","386":"GORP","387":"GULN","388":"GUUL","389":"FULJ","390":"FAXD","391":"FTXE","392":"FTXF","393":"FMXG","395":"GMXH","396":"FZXI","397":"FMXA","398":"GMXB","399":"FYXC","802":"GJWS","803":"GZWS","805":"GWSA","806":"GWBL","807":"FAWJ","808":"GWWJ","809":"GWSR","810":"GWSV","811":"FWSE","812":"GWSZ","813":"GWSX","815":"FKWJ","816":"FCNW","817":"FWVJ","818":"GWRG","819":"FWIJ","820":"GAWS","821":"FRWA","822":"FBWI","823":"GKWA","825":"GVWA","826":"FUSM","827":"FWJS","828":"GWBU","829":"FKRF","830":"GWUX","831":"GJLZ","832":"FCSX","833":"FDMB","835":"FUMF","836":"FUCS","837":"FUJR","838":"GDMP","839":"FPLS","840":"GXRW","841":"FONK","842":"FLBV","843":"FYBK","845":"FLSF","846":"FYPB","847":"GNDG","848":"GYSD","849":"FZRM","850":"GRTB","851":"FXMS","852":"GOCD","853":"GJLS","860":"FJWS","861":"FTWJ","862":"GWJE","870":"FJVE","871":"GOWG","872":"GNCH","873":"FFPH","875":"GFEH","876":"FPRP","877":"FYJD","878":"GBZS","879":"GLRN"};
 const KT='logbook.tails';let TAILS=load(KT,{})||{};
+const tailReg=t=>{if(!t)return'';if(TAILTAB[t])return TAILTAB[t];if(TAILS[t])return TAILS[t];for(let i=flights.length-1;i>=0;i--){const f=flights[i];if(f.tail===t&&f.reg)return f.reg}return''};
 function applyCrew(r){
   if(!r.dep&&!r.arr&&r.block==null){toast('Could not find flight details in this screenshot');return}
   if(r.date)D.date=r.date;
   if(r.eq&&EQ[r.eq])D.type=EQ[r.eq];
-  if(r.tail){D.tail=r.tail;if(TAILS[r.tail])D.reg=TAILS[r.tail]}
+  if(r.tail){D.tail=r.tail;const g=tailReg(r.tail);if(g)D.reg=g}
   const blank=l=>!tr(l.dep)&&!tr(l.arr)&&!tr(l.bh)&&!tr(l.bm);
   let i=D.legs.findIndex(blank);
   if(i<0){if(isDay()){const p=D.legs[D.legs.length-1];D.legs.push({dep:'',arr:'',bh:'',bm:'',ah:'',am:'',cond:p.cond||'day',nh:'',nm:''});i=D.legs.length-1}else i=0}
@@ -556,6 +560,9 @@ async function readShot(blob){
       const{data}=await w.recognize(img);const t=data.text||'';const r=parseCrew(t);tries.push([mode,t]);
       if(r.dep||r.arr||r.block!=null){await w.setParameters({tessedit_pageseg_mode:'4'});applyCrew(r);return}}
     await w.setParameters({tessedit_pageseg_mode:'4'});
+    if(tries.some(([,t])=>/Duty\s*End|Base\s*Report|FDP|Layover/i.test(t)&&!/Enroute|Origin/i.test(t))){
+      openSheet(`<div class="sh-top"><h2>That’s the day view</h2><button class="link" id="close">Close</button></div>
+      <p class="hint">In CrewView, tap the flight itself (the line with the flight number and times) to open its details: Flight Number, Origin, Destination, Enroute… Take the screenshot on that page, then paste it here.</p>`);return}
   }catch(e){tries.push(['error',String(e&&e.message||e)]);if(!tries.length||!ocrW){toast('Could not read the screenshot'+(inClaude()?' (works in the installed app)':''));return}}
   let prev='';try{if(c1){const s=document.createElement('canvas');s.width=300;s.height=Math.round(c1.height*300/c1.width);s.getContext('2d').drawImage(c1,0,0,s.width,s.height);prev=s.toDataURL('image/jpeg',.7)}}catch(e){}
   openSheet(`<div class="sh-top"><h2>Couldn’t find the flight</h2><button class="link" id="close">Close</button></div>
