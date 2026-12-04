@@ -230,6 +230,7 @@ const longDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d
 const recent=(k,fn)=>{const o=[];for(let i=flights.length-1;i>=0&&o.length<6;i--){const f=flights[i];if(fn&&!fn(f))continue;if(f[k]&&!o.includes(f[k]))o.push(f[k])}return o};
 const persist=()=>{store(K,flights);if(SY.url){SY.dirty=true;saveSY();queueSync()}};
 const tr=v=>String(v??'').trim();
+const nameCase=s=>tr(s).toLowerCase().replace(/(^|[.\s'-])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase());
 /* minutes -> tenths of an hour: 1-6 min = .1, 7-12 = .2 ... 55-60 = 1.0 */
 const tenths=m=>m==null?0:Math.floor(m/60)*10+Math.ceil((m%60)/6);
 const dec=t=>(t/10).toFixed(1);
@@ -271,7 +272,7 @@ function renderHome(){
   let html='',cur='';
   for(const[f]of sorted){
     if(f.date!==cur){cur=f.date;html+=`<h3 class="day">${esc(longDate(f.date))}</h3>`}
-    html+=`<button class="fl" data-id="${esc(f.id)}"><span><span class="r">${esc(routeTxt(f))}</span><span class="m">${esc(f.type)} · ${esc(f.reg)} · PIC ${esc(f.pic)}${f.air?` · air ${dec(fA(f))}`:''}${fN(f)?` · night ${dec(fN(f))}`:''}</span></span><span class="t">${f.block!=null?dec(fT(f)):'—'}</span></button>`;
+    html+=`<button class="fl" data-id="${esc(f.id)}"><span><span class="r">${esc(routeTxt(f))}</span><span class="m">${esc(f.type)} · ${esc(f.reg)} · PIC ${esc(nameCase(f.pic))}${f.air?` · air ${dec(fA(f))}`:''}${fN(f)?` · night ${dec(fN(f))}`:''}</span></span><span class="t">${f.block!=null?dec(fT(f)):'—'}</span></button>`;
   }
   $('#list').innerHTML=html;
 }
@@ -295,7 +296,7 @@ function extra(f){const row=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';const 
 function openFlight(id){
   const f=flights.find(x=>x.id===id);if(!f)return;
   openSheet(`<div class="sh-top"><h2>${esc(f.dep)} → ${esc(f.arr)}</h2><button class="link" id="close">Close</button></div>
-  <dl class="kv"><dt>Date</dt><dd>${esc(longDate(f.date))}</dd>${f.flt?`<dt>Flight</dt><dd>${esc(f.flt)}</dd>`:''}<dt>Aircraft</dt><dd>${esc(f.type)}${f.tail?' · tail '+esc(f.tail):''}</dd><dt>Registration</dt><dd>${esc(f.reg)}</dd><dt>PIC</dt><dd>${esc(f.pic)}</dd><dt>FO</dt><dd>${esc(f.sic)}</dd><dt>Block</dt><dd>${f.block!=null?`${hm(f.block)} = ${dec(fT(f))}`:'—'}</dd><dt>Air time</dt><dd>${f.air?`${hm(f.air)} = ${dec(fA(f))}`:'—'}</dd><dt>Day</dt><dd>${dec(fD(f))}</dd><dt>Night</dt><dd>${dec(fN(f))}</dd>${extra(f)}</dl>
+  <dl class="kv"><dt>Date</dt><dd>${esc(longDate(f.date))}</dd>${f.flt?`<dt>Flight</dt><dd>${esc(f.flt)}</dd>`:''}<dt>Aircraft</dt><dd>${esc(f.type)}${f.tail?' · tail '+esc(f.tail):''}</dd><dt>Registration</dt><dd>${esc(f.reg)}</dd><dt>PIC</dt><dd>${esc(nameCase(f.pic))}</dd><dt>FO</dt><dd>${esc(nameCase(f.sic))}</dd><dt>Block</dt><dd>${f.block!=null?`${hm(f.block)} = ${dec(fT(f))}`:'—'}</dd><dt>Air time</dt><dd>${f.air?`${hm(f.air)} = ${dec(fA(f))}`:'—'}</dd><dt>Day</dt><dd>${dec(fD(f))}</dd><dt>Night</dt><dd>${dec(fN(f))}</dd>${extra(f)}</dl>
   <div class="in2"><button class="btn ghost" id="del">Delete</button><button class="btn go" id="edit">Edit</button></div>`);
   $('#edit').onclick=()=>start('edit',f);
   $('#del').onclick=e=>{const b=e.currentTarget;
@@ -313,7 +314,7 @@ function start(mode,f){
   const split=m=>m!=null&&m>0?[String(Math.floor(m/60)),pad(m%60)]:['',''];
   if(f){const cond=f.cond||(f.night?(f.night>=f.block?'night':'mix'):'day');const[bh,bm]=split(f.block);const[nh,nm]=cond==='mix'?split(f.night):['',''];const[ah,am]=split(f.air);
     D={mode,editId:f.id,date:f.date,type:f.type,reg:f.reg,pic:f.pic,sic:f.sic,tail:f.tail||'',legs:[{dep:f.dep,arr:f.arr,bh,bm,ah,am,cond,nh,nm,flt:f.flt||''}]}}
-  else D={mode,date:today(),type:last?last.type:'',reg:'',pic:'',sic:me,legs:[{dep:last?last.arr:'',arr:'',bh:'',bm:'',ah:'',am:'',cond:'day',nh:'',nm:''}]};
+  else D={mode,date:today(),type:last?last.type:'',reg:'',pic:'',sic:nameCase(me),legs:[{dep:last?last.arr:'',arr:'',bh:'',bm:'',ah:'',am:'',cond:'day',nh:'',nm:''}]};
   step=0;closeSheet();show('wiz');renderStep();
 }
 $('#addF').onclick=()=>start('flight');
@@ -410,7 +411,7 @@ function check(){
   return'';
 }
 function finish(){
-  const base={date:D.date,type:tr(D.type),reg:tr(D.reg).toUpperCase(),pic:tr(D.pic),sic:tr(D.sic)};
+  const base={date:D.date,type:tr(D.type),reg:tr(D.reg).toUpperCase(),pic:nameCase(D.pic),sic:nameCase(D.sic)};
   const stamp=Date.now().toString(36);
   const made=D.legs.map((l,i)=>{const block=legMin(l.bh,l.bm);const night=l.cond==='night'?block:l.cond==='mix'?legMin(l.nh,l.nm):0;
     return{id:D.editId||('f'+stamp+i),...base,dep:tr(l.dep).toUpperCase(),arr:tr(l.arr).toUpperCase(),block,air:legMin(l.ah,l.am),night,cond:l.cond,...(l.flt?{flt:l.flt}:{}),...(D.tail?{tail:D.tail}:{})}});
@@ -445,7 +446,7 @@ function restore(text){
   for(const f of arr){if(!f||typeof f!=='object'||!/^\d{4}-\d{2}-\d{2}$/.test(f.date))continue;
     const at=ids.has(f.id)?ids.get(f.id):-1;
     flights.splice(at<0?flights.length:at,at<0?0:1,{...f,id:String(f.id||('f'+Date.now().toString(36)+n)),date:f.date,type:tr(f.type),reg:tr(f.reg),pic:tr(f.pic),sic:tr(f.sic),dep:tr(f.dep),arr:tr(f.arr),block:Number.isFinite(f.block)?f.block:null,air:Number.isFinite(f.air)?f.air:null,night:Number.isFinite(f.night)?f.night:0,cond:['day','night','mix'].includes(f.cond)?f.cond:'day'});if(at<0)n++;else u++}
-  if(!me){const c={};for(const f of flights)if(f.sic)c[f.sic]=(c[f.sic]||0)+1;const top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(top){me=top;store(KM,me)}}
+  if(!me){const c={};for(const f of flights)if(f.sic)c[f.sic]=(c[f.sic]||0)+1;const top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(top){me=nameCase(top);store(KM,me)}}
   persist();renderHome();closeSheet();toast(n||u?`${n} added · ${u} updated`:'No flights found');
 }
 $('#gear').onclick=()=>{
@@ -510,7 +511,7 @@ function parseCrew(t){
   if(m=t.match(/Equipment\s*[:;]?\s*([A-Z0-9]{3})\b/i))r.eq=m[1].toUpperCase();
   return r;
 }
-const APPV='1.7';
+const APPV='1.8';
 /* WestJet tail number -> registration, from the B737 FOM section 1.5/1.6 (rev 048, Mar 2026) */
 const TAILTAB={"212":"FWCN","213":"GWBF","215":"GWBJ","216":"GWBT","217":"GWCM","218":"FWSF","219":"FWSO","220":"FWSV","221":"FWSX","222":"FWSY","223":"GWAZ","225":"GWJO","226":"FGWJ","227":"GCWJ","228":"FUWS","229":"GWJF","230":"FBWJ","233":"FMWJ","235":"GWBN","236":"GWBX","237":"GWCN","238":"GYWJ","239":"GMWJ","242":"GGWJ","243":"GWJG","246":"GQWJ","247":"GVWJ","248":"GUWJ","251":"FWSK","253":"FWSI","256":"GWSN","257":"GWSO","258":"GWSP","259":"GWSQ","261":"GSWJ","262":"FLWJ","263":"GWJT","265":"FKIW","266":"FIBW","301":"FRAX","302":"FNAX","303":"GXAX","305":"GRAX","306":"FRYV","307":"GCAM","308":"FNWD","309":"GZSG","310":"GEHF","311":"GAMQ","312":"FCTK","313":"GDDR","315":"FHCM","316":"GWLK","317":"GRAG","318":"FXWJ","319":"FEWJ","320":"GLWS","321":"FZWS","322":"FBWS","323":"GIWJ","325":"FQGG","326":"GPFT","327":"GTSW","328":"FXYK","329":"GFJD","330":"FIBA","331":"GXWJ","332":"GEWJ","333":"GUWS","335":"GKWJ","336":"GSWJ","337":"FKWS","338":"GRWS","339":"GWJJ","340":"GWJN","341":"GWJQ","342":"GWJU","343":"GWSB","345":"GWSI","346":"GWSJ","347":"GWSY","348":"GIZG","349":"GYYS","350":"GIIZ","351":"GKOX","352":"GLOM","353":"GMRO","355":"GFIG","356":"GERB","357":"GBEU","373":"GFVN","375":"GFJM","376":"GFVX","377":"GFJO","378":"GFJQ","379":"GFVE","380":"GJKK","381":"GISM","382":"GYLP","383":"GLVU","385":"GXJR","386":"GORP","387":"GULN","388":"GUUL","389":"FULJ","390":"FAXD","391":"FTXE","392":"FTXF","393":"FMXG","395":"GMXH","396":"FZXI","397":"FMXA","398":"GMXB","399":"FYXC","802":"GJWS","803":"GZWS","805":"GWSA","806":"GWBL","807":"FAWJ","808":"GWWJ","809":"GWSR","810":"GWSV","811":"FWSE","812":"GWSZ","813":"GWSX","815":"FKWJ","816":"FCNW","817":"FWVJ","818":"GWRG","819":"FWIJ","820":"GAWS","821":"FRWA","822":"FBWI","823":"GKWA","825":"GVWA","826":"FUSM","827":"FWJS","828":"GWBU","829":"FKRF","830":"GWUX","831":"GJLZ","832":"FCSX","833":"FDMB","835":"FUMF","836":"FUCS","837":"FUJR","838":"GDMP","839":"FPLS","840":"GXRW","841":"FONK","842":"FLBV","843":"FYBK","845":"FLSF","846":"FYPB","847":"GNDG","848":"GYSD","849":"FZRM","850":"GRTB","851":"FXMS","852":"GOCD","853":"GJLS","860":"FJWS","861":"FTWJ","862":"GWJE","870":"FJVE","871":"GOWG","872":"GNCH","873":"FFPH","875":"GFEH","876":"FPRP","877":"FYJD","878":"GBZS","879":"GLRN"};
 const KT='logbook.tails';let TAILS=load(KT,{})||{};
@@ -649,7 +650,7 @@ function renderPrint(){
   let carry=COLS.map(()=>0),carryA=0,html=summaryPage(list,N,who);
   pages.forEach((pg,pi)=>{
     const s=COLS.map(([,fn])=>sumT(pg,fn)),sa=sumT(pg,apN),tot=s.map((v,i)=>carry[i]+v);
-    const rows=pg.map(f=>`<tr><td>${esc(f.date)}</td><td>${esc(f.type)}</td><td>${esc(f.reg)}</td><td>${esc(f.pic)}</td><td>${esc(f.sic)}</td><td class="rt"><div>${esc(legsOf(f).length>2?legsOf(f).join('-'):f.dep+'-'+f.arr)}</div></td>${COLS.map(([,fn])=>{const v=fn(f);return`<td class="n">${v?dec(v):''}</td>`}).join('')}<td class="n">${apN(f)||''}</td></tr>`).join('');
+    const rows=pg.map(f=>`<tr><td>${esc(f.date)}</td><td>${esc(f.type)}</td><td>${esc(f.reg)}</td><td>${esc(nameCase(f.pic))}</td><td>${esc(nameCase(f.sic))}</td><td class="rt"><div>${esc(legsOf(f).length>2?legsOf(f).join('-'):f.dep+'-'+f.arr)}</div></td>${COLS.map(([,fn])=>{const v=fn(f);return`<td class="n">${v?dec(v):''}</td>`}).join('')}<td class="n">${apN(f)||''}</td></tr>`).join('');
     html+=`<div class="page"><div class="ph"><b>Pilot Logbook${who}</b><span>${esc(longDate(pg[0].date))} to ${esc(longDate(pg[pg.length-1].date))}</span><span>Page ${pi+2} / ${N}</span></div>
     <table class="lt">${cols}${head}<tbody>${rows}</tbody><tfoot>${foot('Total this page',s,sa)}${foot('Brought forward',carry,carryA)}${foot('Total to date',tot,carryA+sa)}</tfoot></table>
     <div class="sig">I certify that the entries on this page are true and correct. Signature: ________________________________</div></div>`;
