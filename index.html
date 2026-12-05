@@ -152,6 +152,13 @@ textarea{font:15px/1.4 ui-monospace,Menlo,monospace;min-height:90px}
   .pages{padding:0;background:none}
   .page{zoom:1!important;margin:0;box-shadow:none;break-after:page}
   .page:last-child{break-after:auto}}
+@media (min-width:900px){
+  #home{display:grid;grid-template-columns:minmax(360px,36%) minmax(0,1fr);align-items:start;min-height:100vh}
+  #home .band{position:sticky;top:0;min-height:100vh;box-sizing:border-box;padding-bottom:32px}
+  #home .wrap{max-width:860px;width:100%;margin:0;padding-top:28px;padding-left:36px;padding-right:36px}
+  .actions{margin:0 0 8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #wiz .wrap,.foot .in{max-width:640px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -220,6 +227,7 @@ let me=String(load(KM,'')||'');
 const KS='logbook.sync';
 let SY=Object.assign({url:'',key:'',last:'',dirty:false,err:''},load(KS,{})||{});
 const saveSY=()=>store(KS,SY);
+const KG='logbook.gone';let GONE=load(KG,[]);if(!Array.isArray(GONE))GONE=[];
 const TYPES=['B738','B38M','B737'];
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -228,7 +236,8 @@ const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(
 const hm=m=>Math.floor(m/60)+':'+pad(m%60);
 const longDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-CA',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
 const recent=(k,fn)=>{const o=[];for(let i=flights.length-1;i>=0&&o.length<6;i--){const f=flights[i];if(fn&&!fn(f))continue;if(f[k]&&!o.includes(f[k]))o.push(f[k])}return o};
-const persist=()=>{store(K,flights);if(SY.url){SY.dirty=true;saveSY();queueSync()}};
+let syGen=0;
+const persist=()=>{store(K,flights);store(KG,GONE);syGen++;if(SY.url){SY.dirty=true;saveSY();queueSync()}};
 const tr=v=>String(v??'').trim();
 const nameCase=s=>tr(s).toLowerCase().replace(/(^|[.\s'-])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase());
 /* minutes -> tenths of an hour: 1-6 min = .1, 7-12 = .2 ... 55-60 = 1.0 */
@@ -301,8 +310,8 @@ function openFlight(id){
   $('#edit').onclick=()=>start('edit',f);
   $('#del').onclick=e=>{const b=e.currentTarget;
     if(!b.dataset.c){b.dataset.c='1';b.textContent='Confirm delete';b.classList.add('danger');return}
-    const i=flights.indexOf(f);flights.splice(i,1);persist();renderHome();closeSheet();
-    toast('Flight deleted',()=>{flights.splice(i,0,f);persist();renderHome()})};
+    const i=flights.indexOf(f);flights.splice(i,1);GONE.push({id:f.id,upd:Date.now()});persist();renderHome();closeSheet();
+    toast('Flight deleted',()=>{GONE=GONE.filter(g=>g.id!==f.id);f.upd=Date.now();flights.splice(i,0,f);persist();renderHome()})};
 }
 
 /* wizard */
@@ -412,9 +421,9 @@ function check(){
 }
 function finish(){
   const base={date:D.date,type:tr(D.type),reg:tr(D.reg).toUpperCase(),pic:nameCase(D.pic),sic:nameCase(D.sic)};
-  const stamp=Date.now().toString(36);
+  const now=Date.now(),stamp=now.toString(36)+Math.random().toString(36).slice(2,6);
   const made=D.legs.map((l,i)=>{const block=legMin(l.bh,l.bm);const night=l.cond==='night'?block:l.cond==='mix'?legMin(l.nh,l.nm):0;
-    return{id:D.editId||('f'+stamp+i),...base,dep:tr(l.dep).toUpperCase(),arr:tr(l.arr).toUpperCase(),block,air:legMin(l.ah,l.am),night,cond:l.cond,...(l.flt?{flt:l.flt}:{}),...(D.tail?{tail:D.tail}:{})}});
+    return{id:D.editId||('f'+stamp+i),...base,dep:tr(l.dep).toUpperCase(),arr:tr(l.arr).toUpperCase(),block,air:legMin(l.ah,l.am),night,cond:l.cond,upd:now,...(l.flt?{flt:l.flt}:{}),...(D.tail?{tail:D.tail}:{})}});
   if(D.editId){const i=flights.findIndex(f=>f.id===D.editId);if(i>=0)flights[i]=made[0];else flights.push(made[0])}
   else flights.push(...made);
   if(!me){me=base.sic;store(KM,me)}
@@ -432,12 +441,13 @@ const csv=()=>{const q=v=>{v=String(v??'');return/[",\n;]/.test(v)?'"'+v.replace
   const rows=[['Date','Type','Registration','PIC','FO','From','To','Block (h:mm)','Block','Air time (h:mm)','Air time','Day','Night']];
   for(const f of [...flights].sort((a,b)=>a.date.localeCompare(b.date)))rows.push([f.date,f.type,f.reg,f.pic,f.sic,f.dep,f.arr,f.block!=null?hm(f.block):'',dec(fT(f)),f.air?hm(f.air):'',f.air?dec(fA(f)):'',dec(fD(f)),dec(fN(f))]);
   return rows.map(r=>r.map(q).join(',')).join('\n')};
-const backup=()=>JSON.stringify({app:'logbook',v:1,flights});
+const backup=()=>JSON.stringify({app:'logbook',v:2,flights,gone:GONE});
 function showOut(txt){const o=$('#out');if(!o)return;o.hidden=false;o.value=txt;o.focus();o.select();toast('Select and copy the text')}
 function copyText(txt,label){try{navigator.clipboard.writeText(txt).then(()=>toast(label+' copied'),()=>showOut(txt))}catch(e){showOut(txt)}}
 async function download(txt,name,type){let framed=true;try{framed=window.self!==window.top}catch(e){}if(framed){showOut(txt);return}
   try{const file=new File([txt],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){showOut(txt)}}
+function guessMe(){if(me)return;const c={};for(const f of flights)if(f.sic){const k=nameCase(f.sic);c[k]=(c[k]||0)+1}const top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(top){me=top;store(KM,me)}}
 function restore(text){
   let data;try{data=JSON.parse(text)}catch(e){toast('Backup could not be read');return}
   const arr=Array.isArray(data)?data:(data&&Array.isArray(data.flights)?data.flights:null);
@@ -445,8 +455,9 @@ function restore(text){
   const ids=new Map(flights.map((f,i)=>[f.id,i]));let n=0,u=0;
   for(const f of arr){if(!f||typeof f!=='object'||!/^\d{4}-\d{2}-\d{2}$/.test(f.date))continue;
     const at=ids.has(f.id)?ids.get(f.id):-1;
-    flights.splice(at<0?flights.length:at,at<0?0:1,{...f,id:String(f.id||('f'+Date.now().toString(36)+n)),date:f.date,type:tr(f.type),reg:tr(f.reg),pic:tr(f.pic),sic:tr(f.sic),dep:tr(f.dep),arr:tr(f.arr),block:Number.isFinite(f.block)?f.block:null,air:Number.isFinite(f.air)?f.air:null,night:Number.isFinite(f.night)?f.night:0,cond:['day','night','mix'].includes(f.cond)?f.cond:'day'});if(at<0)n++;else u++}
-  if(!me){const c={};for(const f of flights)if(f.sic)c[f.sic]=(c[f.sic]||0)+1;const top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(top){me=nameCase(top);store(KM,me)}}
+    const rid=String(f.id||('f'+Date.now().toString(36)+n));GONE=GONE.filter(g=>g.id!==rid);
+    flights.splice(at<0?flights.length:at,at<0?0:1,{...f,upd:Date.now(),id:rid,date:f.date,type:tr(f.type),reg:tr(f.reg),pic:tr(f.pic),sic:tr(f.sic),dep:tr(f.dep),arr:tr(f.arr),block:Number.isFinite(f.block)?f.block:null,air:Number.isFinite(f.air)?f.air:null,night:Number.isFinite(f.night)?f.night:0,cond:['day','night','mix'].includes(f.cond)?f.cond:'day'});if(at<0)n++;else u++}
+  guessMe();
   persist();renderHome();closeSheet();toast(n||u?`${n} added · ${u} updated`:'No flights found');
 }
 $('#gear').onclick=()=>{
@@ -477,13 +488,9 @@ $('#gear').onclick=()=>{
     try{const r=await post({key:SY.key,action:'test'});
       if(r&&r.ok){toast(`Connected to “${r.sheet}”`);if(flights.length){SY.dirty=true;saveSY();queueSync(300)}}else toast('Google says: '+((r&&r.error)||'error'))}
     catch(e){toast('Could not reach Google'+(inClaude()?' (works in the installed app only)':''))}paintSync()};
-  $('#syNow').onclick=e=>{readSY();const b=e.currentTarget;
-    if(/more flights/.test(SY.lastErr||'')){if(!b.dataset.c){b.dataset.c='1';b.textContent='Overwrite Drive copy';b.classList.add('danger');return}SY.dirty=true;syncNow(true);return}
-    SY.dirty=true;saveSY();syncNow(false)};
+  $('#syNow').onclick=()=>{readSY();if(flights.length)SY.dirty=true;saveSY();syncNow()};
   $('#syRest').onclick=async()=>{readSY();if(!SY.url||!SY.key){toast('Enter the URL and the secret key');return}
-    try{const r=await(await fetch(`${SY.url}?key=${encodeURIComponent(SY.key)}&action=restore`)).json();
-      if(r&&r.ok&&r.data)restore(JSON.stringify(r.data));else toast('Google says: '+((r&&r.error)||'error'))}
-    catch(e){toast('Could not reach Google'+(inClaude()?' (works in the installed app only)':''))}};
+    await syncNow();closeSheet();toast(SY.err?'Could not reach Google'+(inClaude()?' (works in the installed app only)':''):`${flights.length} flights on this device`)};
   $('#me').oninput=e=>{me=e.target.value.trim();store(KM,me)};
   $('#cCsv').onclick=()=>copyText(csv(),'CSV');
   $('#dCsv').onclick=()=>download(csv(),`logbook-${today()}.csv`,'text/csv');
@@ -511,7 +518,7 @@ function parseCrew(t){
   if(m=t.match(/Equipment\s*[:;]?\s*([A-Z0-9]{3})\b/i))r.eq=m[1].toUpperCase();
   return r;
 }
-const APPV='1.8';
+const APPV='1.9';
 /* WestJet tail number -> registration, from the B737 FOM section 1.5/1.6 (rev 048, Mar 2026) */
 const TAILTAB={"212":"FWCN","213":"GWBF","215":"GWBJ","216":"GWBT","217":"GWCM","218":"FWSF","219":"FWSO","220":"FWSV","221":"FWSX","222":"FWSY","223":"GWAZ","225":"GWJO","226":"FGWJ","227":"GCWJ","228":"FUWS","229":"GWJF","230":"FBWJ","233":"FMWJ","235":"GWBN","236":"GWBX","237":"GWCN","238":"GYWJ","239":"GMWJ","242":"GGWJ","243":"GWJG","246":"GQWJ","247":"GVWJ","248":"GUWJ","251":"FWSK","253":"FWSI","256":"GWSN","257":"GWSO","258":"GWSP","259":"GWSQ","261":"GSWJ","262":"FLWJ","263":"GWJT","265":"FKIW","266":"FIBW","301":"FRAX","302":"FNAX","303":"GXAX","305":"GRAX","306":"FRYV","307":"GCAM","308":"FNWD","309":"GZSG","310":"GEHF","311":"GAMQ","312":"FCTK","313":"GDDR","315":"FHCM","316":"GWLK","317":"GRAG","318":"FXWJ","319":"FEWJ","320":"GLWS","321":"FZWS","322":"FBWS","323":"GIWJ","325":"FQGG","326":"GPFT","327":"GTSW","328":"FXYK","329":"GFJD","330":"FIBA","331":"GXWJ","332":"GEWJ","333":"GUWS","335":"GKWJ","336":"GSWJ","337":"FKWS","338":"GRWS","339":"GWJJ","340":"GWJN","341":"GWJQ","342":"GWJU","343":"GWSB","345":"GWSI","346":"GWSJ","347":"GWSY","348":"GIZG","349":"GYYS","350":"GIIZ","351":"GKOX","352":"GLOM","353":"GMRO","355":"GFIG","356":"GERB","357":"GBEU","373":"GFVN","375":"GFJM","376":"GFVX","377":"GFJO","378":"GFJQ","379":"GFVE","380":"GJKK","381":"GISM","382":"GYLP","383":"GLVU","385":"GXJR","386":"GORP","387":"GULN","388":"GUUL","389":"FULJ","390":"FAXD","391":"FTXE","392":"FTXF","393":"FMXG","395":"GMXH","396":"FZXI","397":"FMXA","398":"GMXB","399":"FYXC","802":"GJWS","803":"GZWS","805":"GWSA","806":"GWBL","807":"FAWJ","808":"GWWJ","809":"GWSR","810":"GWSV","811":"FWSE","812":"GWSZ","813":"GWSX","815":"FKWJ","816":"FCNW","817":"FWVJ","818":"GWRG","819":"FWIJ","820":"GAWS","821":"FRWA","822":"FBWI","823":"GKWA","825":"GVWA","826":"FUSM","827":"FWJS","828":"GWBU","829":"FKRF","830":"GWUX","831":"GJLZ","832":"FCSX","833":"FDMB","835":"FUMF","836":"FUCS","837":"FUJR","838":"GDMP","839":"FPLS","840":"GXRW","841":"FONK","842":"FLBV","843":"FYBK","845":"FLSF","846":"FYPB","847":"GNDG","848":"GYSD","849":"FZRM","850":"GRTB","851":"FXMS","852":"GOCD","853":"GJLS","860":"FJWS","861":"FTWJ","862":"GWJE","870":"FJVE","871":"GOWG","872":"GNCH","873":"FFPH","875":"GFEH","876":"FPRP","877":"FYJD","878":"GBZS","879":"GLRN"};
 const KT='logbook.tails';let TAILS=load(KT,{})||{};
@@ -540,10 +547,10 @@ async function ocrWorker(){
   await ocrW.setParameters({tessedit_pageseg_mode:'4'});
   return ocrW;
 }
-async function prepImage(blob,mode){
-  const bmp=await createImageBitmap(blob);const s=Math.min(2,1600/bmp.width);
-  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
-  const x=c.getContext('2d');x.drawImage(bmp,0,0,c.width,c.height);
+async function prepImage(blob,mode,crop){
+  const bmp=await createImageBitmap(blob);const sx=crop?Math.round(bmp.width*crop):0,sw=bmp.width-sx;const s=Math.min(2,1600/sw);
+  const c=document.createElement('canvas');c.width=Math.round(sw*s);c.height=Math.round(bmp.height*s);
+  const x=c.getContext('2d');x.drawImage(bmp,sx,0,sw,bmp.height,0,0,c.width,c.height);c.wide=bmp.width>bmp.height*1.1;
   const im=x.getImageData(0,0,c.width,c.height),d=im.data;let sum=0;
   for(let i=0;i<d.length;i+=4)sum+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
   const dark=sum/(d.length/4)<128;
@@ -555,10 +562,12 @@ async function readShot(blob){
   closeSheet();toast(ocrW?'Reading screenshot…':'Reading screenshot… (first time: downloading the text reader)');
   const tries=[];let c1=null;
   try{const w=await ocrWorker();
-    for(const [mode,psm] of [['ink','4'],['gray','6'],['raw','6']]){
+    const wide=await createImageBitmap(blob).then(b=>b.width>b.height*1.1).catch(()=>false);
+    const plan=[['ink','4',0],...(wide?[['ink','4',0.35],['ink','3',0.5]]:[]),['ink','3',0],['gray','6',0],['raw','6',0]];
+    for(const [mode,psm,crop] of plan){
       await w.setParameters({tessedit_pageseg_mode:psm});
-      const img=mode==='raw'?blob:await prepImage(blob,mode);if(mode==='ink')c1=img;
-      const{data}=await w.recognize(img);const t=data.text||'';const r=parseCrew(t);tries.push([mode,t]);
+      const img=mode==='raw'?blob:await prepImage(blob,mode,crop);if(mode==='ink'&&!crop&&!c1)c1=img;
+      const{data}=await w.recognize(img);const t=data.text||'';const r=parseCrew(t);tries.push([mode+(crop?' crop':'')+' '+psm,t]);
       if(r.dep||r.arr||r.block!=null){await w.setParameters({tessedit_pageseg_mode:'4'});applyCrew(r);return}}
     await w.setParameters({tessedit_pageseg_mode:'4'});
     if(tries.some(([,t])=>/Duty\s*End|Base\s*Report|FDP|Layover/i.test(t)&&!/Enroute|Origin/i.test(t))){
@@ -588,23 +597,48 @@ const inClaude=()=>{try{return window.self!==window.top}catch(e){return true}};
 const ago=s=>{const m=Math.round((Date.now()-new Date(s))/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 function syncLabel(){if(!SY.url)return'';
   if(SY.err)return'Sync problem: '+SY.err;
+  if(SY.old)return'Update the Google script (Code.gs) to sync between devices';
   if(SY.dirty)return navigator.onLine?'Syncing to Google Sheets…':'Offline · will sync when back online';
   return SY.last?'Synced to Google Sheets · '+ago(SY.last):''}
 function paintSync(){$('#syncSt').textContent=syncLabel();const s=$('#syncSt2');if(s)s.textContent=syncLabel()||(SY.url?'':'Not set up yet.')}
 async function post(body){const r=await fetch(SY.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json()}
 let syT=null,syBusy=false;
-function queueSync(ms){if(!SY.url)return;clearTimeout(syT);syT=setTimeout(()=>syncNow(false),ms??1500);paintSync()}
-async function syncNow(force){
-  if(!SY.url||!SY.key||syBusy||!flights.length)return;
-  if(!navigator.onLine){paintSync();return}
-  syBusy=true;paintSync();
-  try{const r=await post({key:SY.key,action:'sync',me,force:!!force,flights});
-    if(r&&r.ok){SY.dirty=false;SY.last=new Date().toISOString();SY.err='';SY.lastErr=''}
-    else{SY.err=r&&r.error==='shrink'?`Google Drive has more flights (${r.drive}) than this phone (${r.phone}). Restore from Google Drive first.`:(r&&r.error)||'unknown error';SY.lastErr=r&&r.error==='shrink'?'more flights':''}}
-  catch(e){SY.err=navigator.onLine?'could not reach Google, will retry':''}
-  syBusy=false;saveSY();paintSync();
+function queueSync(ms){if(!SY.url)return;clearTimeout(syT);syT=setTimeout(()=>syncNow(),ms??1500);paintSync()}
+/* Two-way between devices (iPhone, iPad): every flight carries upd (time of its last change) and
+   deletions are kept as {id,upd}. A push sends this device's logbook, the script merges it with
+   Google's copy and sends the merged logbook back; a pull (each time the app opens) merges
+   Google's copy in. For each flight the newest change wins. */
+function mergeAll(aF,aG,bF,bG){
+  const gone={};for(const g of [...aG,...bG])if(g&&g.id&&(!(g.id in gone)||(g.upd||0)>gone[g.id]))gone[g.id]=g.upd||0;
+  const map=new Map();for(const f of [...aF,...bF]){if(!f||!f.id)continue;const c=map.get(f.id);if(!c||(f.upd||0)>=(c.upd||0))map.set(f.id,f)}
+  const cut=Date.now()-180*864e5;
+  return{flights:[...map.values()].filter(f=>!(f.id in gone&&gone[f.id]>=(f.upd||0))),gone:Object.keys(gone).filter(id=>gone[id]>cut).map(id=>({id,upd:gone[id]}))};
 }
-const due=()=>SY.url&&(SY.dirty||!SY.last||Date.now()-new Date(SY.last)>864e5);
+const sig=L=>L.map(f=>f.id+':'+(f.upd||0)).sort().join('|');
+function applyRemote(rF,rG){
+  const m=mergeAll(flights,GONE,rF,rG),before=sig(flights),after=sig(m.flights);
+  flights=m.flights;GONE=m.gone;store(K,flights);store(KG,GONE);guessMe();
+  if(after!==before)renderHome();
+  return after!==sig(rF)||m.gone.length!==rG.length;
+}
+async function syncNow(){
+  if(!SY.url||!SY.key||syBusy)return;
+  if(!navigator.onLine){paintSync();return}
+  syBusy=true;paintSync();const gen=syGen,pushing=SY.dirty&&flights.length>0;let again=false;
+  try{let r;
+    if(pushing)r=await post({key:SY.key,action:'sync',me,flights,gone:GONE});
+    else{r=await(await fetch(`${SY.url}?key=${encodeURIComponent(SY.key)}&action=restore`)).json();
+      if(r&&r.ok&&r.data)r={ok:true,flights:r.data.flights||[],gone:r.data.gone||[]};
+      else if(r&&r.error==='no backup yet')r={ok:true,flights:[],gone:[]}}
+    if(r&&r.ok&&!Array.isArray(r.flights)){SY.dirty=false;SY.old=true;SY.err=''}
+    else if(r&&r.ok){SY.old=false;const need=applyRemote(r.flights,r.gone||[]);SY.err='';
+      SY.dirty=gen!==syGen||(need&&flights.length>0);again=SY.dirty&&(gen!==syGen||!pushing)}
+    else SY.err=(r&&r.error)||'unknown error';
+    if(r&&r.ok)SY.last=new Date().toISOString()}
+  catch(e){SY.err=navigator.onLine?'could not reach Google, will retry':''}
+  syBusy=false;saveSY();paintSync();if(again)queueSync(500);
+}
+const due=()=>SY.url&&(SY.dirty||!SY.last||Date.now()-new Date(SY.last)>60000);
 window.addEventListener('online',()=>{SY.err='';paintSync();if(due())queueSync(500)});
 window.addEventListener('offline',paintSync);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){paintSync();if(due())queueSync(800)}});
