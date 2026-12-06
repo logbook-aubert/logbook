@@ -277,7 +277,7 @@ function renderHome(){
   $('#tg').innerHTML=tys.length?tys.map(k=>`<div><span>${esc(k)}</span><b>${dec(byT[k])}</b></div>`).join(''):'<div><span>No flights yet</span></div>';
   $('#tgf').innerHTML=fam.length?`<span>Boeing 737 total</span><b>${dec(sum(fam,fT))}</b>`:'';
   if(!flights.length){$('#list').innerHTML='<div class="empty"><b>No flights yet</b><p>Tap “Add a flight” to start. Your flights stay on this device, so save a backup from Settings now and then.</p></div>';return}
-  const sorted=flights.map((f,i)=>[f,i]).sort((a,b)=>b[0].date.localeCompare(a[0].date)||a[1]-b[1]);
+  const sorted=flights.map((f,i)=>[f,i]).sort((a,b)=>b[0].date.localeCompare(a[0].date)||b[1]-a[1]);
   let html='',cur='';
   for(const[f]of sorted){
     if(f.date!==cur){cur=f.date;html+=`<h3 class="day">${esc(longDate(f.date))}</h3>`}
@@ -518,7 +518,7 @@ function parseCrew(t){
   if(m=t.match(/Equipment\s*[:;]?\s*([A-Z0-9]{3})\b/i))r.eq=m[1].toUpperCase();
   return r;
 }
-const APPV='1.9';
+const APPV='2.1';
 /* WestJet tail number -> registration, from the B737 FOM section 1.5/1.6 (rev 048, Mar 2026) */
 const TAILTAB={"212":"FWCN","213":"GWBF","215":"GWBJ","216":"GWBT","217":"GWCM","218":"FWSF","219":"FWSO","220":"FWSV","221":"FWSX","222":"FWSY","223":"GWAZ","225":"GWJO","226":"FGWJ","227":"GCWJ","228":"FUWS","229":"GWJF","230":"FBWJ","233":"FMWJ","235":"GWBN","236":"GWBX","237":"GWCN","238":"GYWJ","239":"GMWJ","242":"GGWJ","243":"GWJG","246":"GQWJ","247":"GVWJ","248":"GUWJ","251":"FWSK","253":"FWSI","256":"GWSN","257":"GWSO","258":"GWSP","259":"GWSQ","261":"GSWJ","262":"FLWJ","263":"GWJT","265":"FKIW","266":"FIBW","301":"FRAX","302":"FNAX","303":"GXAX","305":"GRAX","306":"FRYV","307":"GCAM","308":"FNWD","309":"GZSG","310":"GEHF","311":"GAMQ","312":"FCTK","313":"GDDR","315":"FHCM","316":"GWLK","317":"GRAG","318":"FXWJ","319":"FEWJ","320":"GLWS","321":"FZWS","322":"FBWS","323":"GIWJ","325":"FQGG","326":"GPFT","327":"GTSW","328":"FXYK","329":"GFJD","330":"FIBA","331":"GXWJ","332":"GEWJ","333":"GUWS","335":"GKWJ","336":"GSWJ","337":"FKWS","338":"GRWS","339":"GWJJ","340":"GWJN","341":"GWJQ","342":"GWJU","343":"GWSB","345":"GWSI","346":"GWSJ","347":"GWSY","348":"GIZG","349":"GYYS","350":"GIIZ","351":"GKOX","352":"GLOM","353":"GMRO","355":"GFIG","356":"GERB","357":"GBEU","373":"GFVN","375":"GFJM","376":"GFVX","377":"GFJO","378":"GFJQ","379":"GFVE","380":"GJKK","381":"GISM","382":"GYLP","383":"GLVU","385":"GXJR","386":"GORP","387":"GULN","388":"GUUL","389":"FULJ","390":"FAXD","391":"FTXE","392":"FTXF","393":"FMXG","395":"GMXH","396":"FZXI","397":"FMXA","398":"GMXB","399":"FYXC","802":"GJWS","803":"GZWS","805":"GWSA","806":"GWBL","807":"FAWJ","808":"GWWJ","809":"GWSR","810":"GWSV","811":"FWSE","812":"GWSZ","813":"GWSX","815":"FKWJ","816":"FCNW","817":"FWVJ","818":"GWRG","819":"FWIJ","820":"GAWS","821":"FRWA","822":"FBWI","823":"GKWA","825":"GVWA","826":"FUSM","827":"FWJS","828":"GWBU","829":"FKRF","830":"GWUX","831":"GJLZ","832":"FCSX","833":"FDMB","835":"FUMF","836":"FUCS","837":"FUJR","838":"GDMP","839":"FPLS","840":"GXRW","841":"FONK","842":"FLBV","843":"FYBK","845":"FLSF","846":"FYPB","847":"GNDG","848":"GYSD","849":"FZRM","850":"GRTB","851":"FXMS","852":"GOCD","853":"GJLS","860":"FJWS","861":"FTWJ","862":"GWJE","870":"FJVE","871":"GOWG","872":"GNCH","873":"FFPH","875":"GFEH","876":"FPRP","877":"FYJD","878":"GBZS","879":"GLRN"};
 const KT='logbook.tails';let TAILS=load(KT,{})||{};
@@ -653,7 +653,7 @@ const roleT=f=>{const T=fT(f);
   if(f.picTime!=null||f.copilot!=null||f.dual!=null)return{p:Math.round((f.picTime||0)*10),c:Math.round((f.copilot||0)*10),d:Math.round((f.dual||0)*10)};
   const m=me.toLowerCase();if(m&&String(f.pic||'').toLowerCase()===m)return{p:T,c:0,d:0};if(m&&String(f.sic||'').toLowerCase()===m)return{p:0,c:T,d:0};return{p:0,c:0,d:0}};
 const xcT=f=>f.xc!=null?Math.round(f.xc*10):(f.dep&&f.arr&&f.dep!==f.arr?fT(f):0);
-const apN=f=>+f.approaches||0;
+const apN=f=>f.approaches!=null?(+f.approaches||0):1;
 const COLS=[['Day',fD],['Night',fN],['PIC',f=>roleT(f).p],['FO',f=>roleT(f).c],['Dual',f=>roleT(f).d],['Block',fT],['Air',fA]];
 const WID=[.68,.48,.52,1.1,1.1,2.24,.47,.47,.47,.47,.5,.47,.47,.42];
 function summaryPage(list,N,who){
