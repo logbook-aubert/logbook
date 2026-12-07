@@ -7,23 +7,23 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Logbook">
-<meta name="theme-color" content="#6e1a28">
+<meta name="theme-color" content="#0f4fae">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>My Logbook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, quick, one-handed, like a pilot's paper logbook made thumb-friendly.
-   IDEA: the burgundy cover of a pilot logbook, with taxiway-yellow markings for the action.
-   PICTURE: the working app itself: total hours set large on the cover, two big entry buttons.
-   COLOUR and TYPE: white page, burgundy cover band, taxiway yellow accent; Barlow + Barlow Condensed (avionics signage feel).
+   IDEA: above the clouds: the cover is a blue sky with a climbing jet, its contrail and a layer of clouds.
+   PICTURE: the working app itself: total hours set large on the sky, two big entry buttons on the clouds.
+   COLOUR and TYPE: sky-blue gradient, navy and white; Plus Jakarta Sans (Barlow Condensed kept for the narrow printout).
    LAYOUT: single 560px phone column; one question per screen in the wizard, sticky action bar at the thumb. */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121013);--ink:light-dark(#17131a,#f3eef0);--mute:light-dark(#6c646b,#a99fa6);
 --line:light-dark(#e7e1e3,#2f282c);--card:light-dark(#f7f3f4,#1d181b);
---band:light-dark(#6e1a28,#43111b);--acc:#f2b705;--danger:light-dark(#b3261e,#e0574e)}
+--band:light-dark(#1557b8,#43111b);--acc:#f2b705;--danger:light-dark(#b3261e,#e0574e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -125,26 +125,75 @@ textarea{font:15px/1.4 ui-monospace,Menlo,monospace;min-height:90px}
 #pNote{padding:0 16px}
 .pages{padding:16px 12px 40px;background:light-dark(#e9e6e7,#0b090a)}
 .page{width:11in;height:8.5in;margin:0 auto 16px;background:#fff;color:#111;padding:.4in .45in;box-shadow:0 2px 10px rgba(0,0,0,.25);font:8pt/1.25 'Barlow Condensed','Arial Narrow',Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;color-scheme:light}
-.ph{display:flex;justify-content:space-between;align-items:baseline;gap:12pt;border-bottom:1.5pt solid #6e1a28;padding-bottom:4pt;margin-bottom:6pt;font-size:10pt}
-.ph b{font-size:13pt;color:#6e1a28}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:12pt;border-bottom:1.5pt solid #1557b8;padding-bottom:4pt;margin-bottom:6pt;font-size:10pt}
+.ph b{font-size:13pt;color:#1557b8}
 .lt{width:100%;border-collapse:collapse;table-layout:fixed}
 .lt th,.lt td{border:.5pt solid #bbb;padding:1pt 3pt;height:.245in;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.lt thead th{background:#f1e7e9;font-weight:600;text-align:left}
+.lt thead th{background:#e6f0fc;font-weight:600;text-align:left}
 .lt .rt div{white-space:normal;font-size:7pt;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .page .n{text-align:right;font-variant-numeric:tabular-nums}
-.lt tfoot th{text-align:right;font-weight:600;background:#faf7f8}
-.lt tfoot td{font-weight:600;background:#faf7f8}
-.lt tfoot tr:last-child>*{background:#f1e7e9}
+.lt tfoot th{text-align:right;font-weight:600;background:#f5f9fe}
+.lt tfoot td{font-weight:600;background:#f5f9fe}
+.lt tfoot tr:last-child>*{background:#e6f0fc}
 .sig{margin-top:auto;padding-top:8pt;font-size:8.5pt;color:#444}
 .sg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6pt;margin:10pt 0 16pt}
 .sb{border:.75pt solid #ccc;border-radius:4pt;padding:6pt 8pt}
 .sb span{display:block;font-size:8.5pt;color:#555}
 .sb b{font-size:19pt;font-weight:600;font-variant-numeric:tabular-nums}
-.page h3{font-size:12pt;margin:0 0 6pt;color:#6e1a28}
+.page h3{font-size:12pt;margin:0 0 6pt;color:#1557b8}
 .tt{width:100%;border-collapse:collapse;font-size:10.5pt}
 .tt th,.tt td{border-bottom:.5pt solid #ccc;padding:3pt 6pt;text-align:left}
 .tt tfoot td{font-weight:600;border-top:1pt solid #333}
 .pn{margin-top:auto;font-size:8.5pt;color:#555}
+
+/* ---- Sky look ("Above the clouds") ---- */
+:root{
+--bg:light-dark(#eef5fc,#08111f);--ink:light-dark(#0d2440,#e8f0fb);--mute:light-dark(#4a6383,#97abc8);
+--line:light-dark(#d9e5f2,#1f3150);--card:light-dark(#ffffff,#10203a);
+--band:light-dark(#0d2440,#2a6fd1);--acc:light-dark(#1f6fe0,#5aa2ff);--hrs:light-dark(#1557b8,#8cc0ff);
+--sky1:light-dark(#0f4fae,#030817);--sky2:light-dark(#2f7fe0,#0a1c45);--sky3:light-dark(#8cc4f4,#1b3b74);
+--glow:light-dark(rgba(255,255,255,.5),rgba(190,210,255,.14));
+--cl1:light-dark(rgba(255,255,255,.55),rgba(140,170,220,.16));--cl2:var(--bg)}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;font-size:16px}
+.brand,.big,.slh,.tg b,.tgf b,.stats b,.act b,.r,.t,.empty b,h2,.blk span,.btn,.pv,.day,.pv .m{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.band{position:relative;overflow:hidden;background:radial-gradient(circle at 90% 0,var(--glow),transparent 42%),linear-gradient(180deg,var(--sky1),var(--sky2) 48%,var(--sky3));padding-bottom:96px}
+.band .in{position:relative}
+.top,.hs,.dots{position:relative;z-index:1}
+.jet{position:absolute;right:0;top:42px;width:230px;height:74px;pointer-events:none}
+.clouds{position:absolute;left:0;bottom:-1px;width:100%;height:96px;pointer-events:none}
+.clouds .c1{fill:var(--cl1)}.clouds .c2{fill:var(--cl2)}
+.brand{font-weight:800;font-size:22px;opacity:1;letter-spacing:-.01em}
+.syncSt{opacity:1;color:#e3efff}
+.ic{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45)}
+.big{font-weight:800;font-size:clamp(54px,16vw,76px);letter-spacing:-.035em;margin:30px 0 2px;text-shadow:0 2px 16px rgba(10,50,120,.35)}
+.sub{opacity:1;color:#e3efff;font-weight:600;font-size:14px}
+.stats{border-top-color:rgba(255,255,255,.3)}
+.stats b{font-weight:800;font-size:24px}
+.stats span{opacity:1;color:#e3efff}
+.slh{font-weight:700;font-size:16px;opacity:1}
+.tg div{border-bottom-color:rgba(255,255,255,.28)}
+.tg b,.tgf b{font-weight:700;font-size:16px}
+.actions{margin-top:-44px}
+.act{border-radius:20px;border:0;background:var(--card);box-shadow:0 10px 26px rgba(13,36,64,.14)}
+.act.pri{background:var(--band);color:#fff}
+.act b{font-weight:700;font-size:18px}
+.plus{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-size:26px}
+.act.pri .plus{background:rgba(255,255,255,.16);color:#fff}
+.day{font-weight:700;font-size:13px;letter-spacing:.04em;margin:22px 0 8px}
+.fl{background:var(--card);border:0;border-radius:18px;padding:12px 16px;margin-bottom:8px;box-shadow:0 4px 14px rgba(13,36,64,.06)}
+.r{font-weight:700;font-size:17px}
+.m{font-size:13px}
+.t{font-weight:800;font-size:19px;color:var(--hrs)}
+.empty b{font-weight:800;font-size:21px}
+h2{font-weight:800;font-size:clamp(28px,7.5vw,36px);letter-spacing:-.02em}
+.blk span{font-weight:700;font-size:20px}
+.btn{font-weight:700;font-size:17px;border-radius:16px}
+.pv{font-weight:700;font-size:17px}
+.pv .m{font-weight:500;font-size:15px}
+.chip{background:var(--card)}
+.leg{background:var(--card);border-radius:18px}
+.toast{background:#0d2440}
+@media (min-width:900px){#home .band{padding-bottom:110px}.actions{margin-top:0}}
 @media print{@page{size:letter landscape;margin:0}
   html,body{background:#fff}
   .noprint,#home,#wiz,.ov,.toast{display:none!important}
@@ -165,7 +214,7 @@ textarea{font:15px/1.4 ui-monospace,Menlo,monospace;min-height:90px}
 <body>
 
 <section id="home">
-  <header class="band"><div class="in">
+  <header class="band"><svg class="clouds" viewBox="0 0 390 96" preserveAspectRatio="none" aria-hidden="true"><path class="c1" d="M-20 40 C 10 10, 50 10, 70 25 C 85 -5, 135 -10, 155 20 C 175 5, 215 5, 230 30 C 255 10, 300 10, 320 32 C 345 15, 390 20, 410 40 V96 H-20Z"/><path class="c2" d="M-20 72 C 20 42, 70 45, 90 62 C 110 32, 170 30, 190 60 C 215 40, 260 42, 278 65 C 300 48, 360 45, 410 72 V96 H-20Z"/></svg><div class="in"><svg class="jet" viewBox="0 0 230 74" aria-hidden="true"><defs><linearGradient id="trail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".85"/></linearGradient></defs><path d="M52 58 L192 30" stroke="url(#trail)" stroke-width="2.4" stroke-linecap="round"/><path d="M60 65 L190 39" stroke="url(#trail)" stroke-width="1.3" stroke-linecap="round" opacity=".6"/><g transform="translate(184 6) rotate(79 12 12) scale(.3)"><path fill="#fff" d="M50 6c3 0 5 4 5 10v20l37 19v9L55 53v22l11 8v7l-16-4-16 4v-7l11-8V53L8 64v-9l37-19V16c0-6 2-10 5-10z"/></g></svg>
     <div class="top">
       <div><span class="brand">My logbook</span><span class="syncSt" id="syncSt"></span></div>
       <button class="ic" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
@@ -228,7 +277,11 @@ const KS='logbook.sync';
 let SY=Object.assign({url:'',key:'',last:'',dirty:false,err:''},load(KS,{})||{});
 const saveSY=()=>store(KS,SY);
 const KG='logbook.gone';let GONE=load(KG,[]);if(!Array.isArray(GONE))GONE=[];
-const TYPES=['B738','B38M','B737'];
+/* Per-pilot settings: role 'FO' or 'PIC' (whose name is pre-filled), CrewView paste on/off,
+   aircraft types to choose from, and an optional fleet {registration: type}. */
+const CFG={role:'FO',crewview:true,types:['B738','B38M','B737'],fleet:null,dayMode:'legs'};
+const TYPES=CFG.types;
+const ME_K=CFG.role==='PIC'?'pic':'sic';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>iso(new Date());
@@ -281,7 +334,7 @@ function renderHome(){
   let html='',cur='';
   for(const[f]of sorted){
     if(f.date!==cur){cur=f.date;html+=`<h3 class="day">${esc(longDate(f.date))}</h3>`}
-    html+=`<button class="fl" data-id="${esc(f.id)}"><span><span class="r">${esc(routeTxt(f))}</span><span class="m">${esc(f.type)} · ${esc(f.reg)} · PIC ${esc(nameCase(f.pic))}${f.air?` · air ${dec(fA(f))}`:''}${fN(f)?` · night ${dec(fN(f))}`:''}</span></span><span class="t">${f.block!=null?dec(fT(f)):'—'}</span></button>`;
+    html+=`<button class="fl" data-id="${esc(f.id)}"><span><span class="r">${esc(routeTxt(f))}</span><span class="m">${esc(f.type)} · ${esc(f.reg)} · ${ME_K==='pic'?'FO '+esc(nameCase(f.sic)):'PIC '+esc(nameCase(f.pic))}${f.air?` · air ${dec(fA(f))}`:''}${fN(f)?` · night ${dec(fN(f))}`:''}</span></span><span class="t">${f.block!=null?dec(fT(f)):'—'}</span></button>`;
   }
   $('#list').innerHTML=html;
 }
@@ -323,7 +376,9 @@ function start(mode,f){
   const split=m=>m!=null&&m>0?[String(Math.floor(m/60)),pad(m%60)]:['',''];
   if(f){const cond=f.cond||(f.night?(f.night>=f.block?'night':'mix'):'day');const[bh,bm]=split(f.block);const[nh,nm]=cond==='mix'?split(f.night):['',''];const[ah,am]=split(f.air);
     D={mode,editId:f.id,date:f.date,type:f.type,reg:f.reg,pic:f.pic,sic:f.sic,tail:f.tail||'',legs:[{dep:f.dep,arr:f.arr,bh,bm,ah,am,cond,nh,nm,flt:f.flt||''}]}}
-  else D={mode,date:today(),type:last?last.type:'',reg:'',pic:'',sic:nameCase(me),legs:[{dep:last?last.arr:'',arr:'',bh:'',bm:'',ah:'',am:'',cond:'day',nh:'',nm:''}]};
+  else D={mode,date:today(),type:last?last.type:'',reg:'',pic:ME_K==='pic'?nameCase(me):'',sic:ME_K==='sic'?nameCase(me):'',legs:[{dep:last?last.arr:'',arr:'',bh:'',bm:'',ah:'',am:'',cond:'day',nh:'',nm:''}]};
+  D.route=D.route||'';D.bd=D.bd||'';D.ad=D.ad||'';D.cond=D.cond||'day';D.nd=D.nd||'';
+  if(f&&f.day&&CFG.dayMode==='route'){D.mode='day';D.route=String(f.route||'').split('-').join(' ');D.bd=dec(fT(f));D.ad=f.air?dec(fA(f)):'';D.cond=f.cond||'day';D.nd=D.cond==='mix'?dec(fN(f)):''}
   step=0;closeSheet();show('wiz');renderStep();
 }
 $('#addF').onclick=()=>start('flight');
@@ -335,6 +390,7 @@ const NOAUTO='autocomplete="off" autocorrect="off" spellcheck="false"';
 /* registration suggestions: every registration ever entered, most recent first */
 function regChips(){
   const q=tr(D.reg).toUpperCase(),seen=new Set(),out=[];
+  if(CFG.fleet){for(const [r,t] of Object.entries(CFG.fleet).sort((a,b)=>(a[1]===D.type?0:1)-(b[1]===D.type?0:1)))if(!q||(r.startsWith(q)&&r!==q)){seen.add(r);out.push(r)}}
   if(/^\d{3}$/.test(q)&&tailReg(q)){const g=tailReg(q);seen.add(g);out.push(g)}
   for(let i=flights.length-1;i>=0&&out.length<8;i--){const f=flights[i],r=tr(f.reg).toUpperCase();
     if(!r||seen.has(r))continue;seen.add(r);
@@ -342,24 +398,30 @@ function regChips(){
   return chips('reg',out);
 }
 /* PIC suggestions: empty field = last PIC only; typing = every PIC whose name (or last name) starts with it */
-function picChips(){
-  const q=tr(D.pic).toLowerCase(),seen=new Set(),first=[],other=[];
-  for(let i=flights.length-1;i>=0;i--){const n=tr(flights[i].pic),k=n.toLowerCase();
+function crewChips(fk){
+  const q=tr(D[fk]).toLowerCase(),seen=new Set(),first=[],other=[];
+  for(let i=flights.length-1;i>=0;i--){const n=nameCase(flights[i][fk]),k=n.toLowerCase();
     if(!n||seen.has(k))continue;seen.add(k);
     if(!q){first.push(n);break}
     if(k===q)continue;
     if(k.startsWith(q))first.push(n);else if(k.split(/[.\s-]+/).some(w=>w&&w.startsWith(q)))other.push(n)}
   const out=[...first,...other].slice(0,8);
-  return chips('pic',out)+(!q&&out.length?'<p class="hint">Last PIC entered: tap the name to use it.</p>':'');
+  return chips(fk,out)+(!q&&out.length?`<p class="hint">Last ${fk==='pic'?'PIC':'FO'} entered: tap the name to use it.</p>`:'');
+}
+function crewStep(fk,title,label){
+  const own=fk===ME_K;
+  return `<h2>${title}</h2><label>${label}${inp(fk,'placeholder="First Last" autocapitalize="words" '+NOAUTO)}</label>`+(own
+    ?`<p class="hint">${me?'Your name is pre-filled; you can change it for this flight.':'Type your name: it will be pre-filled next time.'}</p>`
+    :`<div id="sug-${fk}">${crewChips(fk)}</div>`);
 }
 const STEPS=[
-  ()=>`${D.mode==='flight'?'<button type="button" class="btn ghost wide cv" data-cv="1">Paste CrewView screenshot</button><p class="hint">In CrewView: screenshot → Copy and Delete → tap the button.</p>':''}<h2>${isDay()?'Date of the day':'Flight date'}</h2><label>Date<input type="date" data-k="date" value="${esc(D.date)}"></label>${chips('date',[today(),addDays(today(),-1)],['Today','Yesterday'])}`,
+  ()=>`${CFG.crewview&&D.mode==='flight'?'<button type="button" class="btn ghost wide cv" data-cv="1">Paste CrewView screenshot</button><p class="hint">In CrewView: screenshot → Copy and Delete → tap the button.</p>':''}<h2>${isDay()?'Date of the day':'Flight date'}</h2><label>Date<input type="date" data-k="date" value="${esc(D.date)}"></label>${chips('date',[today(),addDays(today(),-1)],['Today','Yesterday'])}`,
   ()=>{const types=TYPES;
     return `<h2>Aircraft</h2><label>Aircraft type${inp('type','placeholder="Ex. B738" '+NOAUTO)}</label>${chips('type',types)}
     ${D.tail?`<p class="hint">CrewView tail ${esc(D.tail)}${tailReg(D.tail)?' → '+esc(tailReg(D.tail)):': not in the fleet list, enter its registration once and the app will remember it.'}</p>`:''}<label>Registration${inp('reg','class="up" placeholder="GWSN" autocapitalize="characters" '+NOAUTO)}</label><div id="regSug">${regChips()}</div>`},
-  ()=>`<h2>Captain</h2><label>PIC name${inp('pic','placeholder="First Last" autocapitalize="words" '+NOAUTO)}</label><div id="picSug">${picChips()}</div>`,
-  ()=>`<h2>First Officer</h2><label>FO name${inp('sic','placeholder="First Last" autocapitalize="words" '+NOAUTO)}</label><p class="hint">${me?'Your name is pre-filled; you can change it for this flight.':'Type your name: it will be pre-filled next time.'}</p>`,
-  ()=>`<h2>${isDay()?'Legs':'Flight'}</h2>${D.legs.map((l,i)=>`<div class="leg">
+  ()=>crewStep('pic','Captain','PIC name'),
+  ()=>crewStep('sic','First Officer','FO name'),
+  ()=>isRouteDay()?routeStep():`<h2>${isDay()?'Legs':'Flight'}</h2>${D.legs.map((l,i)=>`<div class="leg">
     ${isDay()?`<div class="lh"><b>Leg ${i+1}</b>${D.legs.length>1?`<button type="button" class="link" data-rm="${i}">Remove</button>`:''}</div>`:''}
     <div class="row2"><label>From<input class="up" data-leg="${i}" data-f="dep" value="${esc(l.dep)}" placeholder="CYYC" maxlength="4" autocapitalize="characters" ${NOAUTO}></label>
     <label>To<input class="up" data-leg="${i}" data-f="arr" value="${esc(l.arr)}" placeholder="CYVR" maxlength="4" autocapitalize="characters" ${NOAUTO}></label></div>
@@ -385,15 +447,18 @@ function renderStep(){
 function syncChips(k){for(const c of body.querySelectorAll(`[data-set="${k}"]`))c.classList.toggle('on',c.dataset.v===D[k])}
 
 body.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.k){D[t.dataset.k]=t.value;syncChips(t.dataset.k);if(t.dataset.k==='reg'){const s=$('#regSug');if(s)s.innerHTML=regChips()}if(t.dataset.k==='pic'){const s=$('#picSug');if(s)s.innerHTML=picChips()}}
+  if(t.dataset.k){D[t.dataset.k]=t.value;syncChips(t.dataset.k);if(t.dataset.k==='reg'){const s=$('#regSug');if(s)s.innerHTML=regChips()}if(t.dataset.k==='pic'||t.dataset.k==='sic'){const s=$('#sug-'+t.dataset.k);if(s)s.innerHTML=crewChips(t.dataset.k)}if(isRouteDay()&&['route','bd','ad','nd'].includes(t.dataset.k)){$('#rtv').textContent=routeLine();$('#dpv').innerHTML=dayPreview();$('#txc').innerHTML=taxiDayChips()}}
   else if(t.dataset.leg!=null){const i=+t.dataset.leg;D.legs[i][t.dataset.f]=t.value;
     const p=body.querySelector(`[data-pv="${i}"]`);if(p)p.innerHTML=preview(D.legs[i]);
     const ins=t.parentNode.querySelectorAll('input');if(t===ins[0]&&ins[1]&&t.value.length===2)ins[1].focus()}
   $('#err').textContent='';
 });
 body.addEventListener('click',e=>{
-  const c=e.target.closest('[data-set]');if(c){D[c.dataset.set]=c.dataset.v;renderStep();return}
+  const c=e.target.closest('[data-set]');if(c){D[c.dataset.set]=c.dataset.v;if(c.dataset.set==='reg'&&CFG.fleet&&CFG.fleet[c.dataset.v])D.type=CFG.fleet[c.dataset.v];renderStep();return}
   if(e.target.closest('[data-cv]')){pasteShot();return}
+  const ap=e.target.closest('[data-apt]');if(ap){D.route=(tr(D.route)+' '+ap.dataset.apt).trim();renderStep();return}
+  const dt=e.target.closest('[data-dtaxi]');if(dt){const v=dayVals();if(v.T==null){toast('Enter the block time first');return}D.ad=dec(Math.max(0,v.T-(+dt.dataset.dtaxi)));renderStep();return}
+  const dc=e.target.closest('[data-dcond]');if(dc){D.cond=dc.dataset.dcond;renderStep();return}
   const tx=e.target.closest('[data-taxi]');if(tx){const l=D.legs[+tx.dataset.taxi],b=legMin(l.bh,l.bm);if(!b){toast('Enter the block time first');return}const a=Math.max(0,b-(+tx.dataset.v));l.ah=String(Math.floor(a/60));l.am=pad(a%60);store('logbook.taxi',+tx.dataset.v);renderStep();return}
   const cd=e.target.closest('[data-cond]');if(cd){D.legs[+cd.dataset.cond].cond=cd.dataset.v;renderStep();return}
   const r=e.target.closest('[data-rm]');if(r){D.legs.splice(+r.dataset.rm,1);renderStep();return}
@@ -406,6 +471,7 @@ function check(){
   if(step===1){if(!tr(D.type))return'Enter the aircraft type.';if(!tr(D.reg))return'Enter the registration.'}
   if(step===2&&!tr(D.pic))return'Enter the PIC name.';
   if(step===3&&!tr(D.sic))return'Enter the FO name.';
+  if(step===4&&isRouteDay())return checkDay();
   if(step===4)for(const[i,l]of D.legs.entries()){const n=isDay()?` (leg ${i+1})`:'';
     if(!/^[A-Za-z0-9]{3,4}$/.test(tr(l.dep)))return'Invalid departure code'+n+'.';
     if(!/^[A-Za-z0-9]{3,4}$/.test(tr(l.arr)))return'Invalid arrival code'+n+'.';
@@ -422,11 +488,16 @@ function check(){
 function finish(){
   const base={date:D.date,type:tr(D.type),reg:tr(D.reg).toUpperCase(),pic:nameCase(D.pic),sic:nameCase(D.sic)};
   const now=Date.now(),stamp=now.toString(36)+Math.random().toString(36).slice(2,6);
+  if(isRouteDay()){const a=apts(D.route),b=decMin(D.bd),night=D.cond==='night'?b:D.cond==='mix'?decMin(D.nd):0;
+    const rec={id:D.editId||('f'+stamp+'0'),...base,dep:a[0],arr:a[a.length-1],route:a.join('-'),block:b,air:decMin(D.ad),night,cond:D.cond,approaches:a.length-1,day:true,upd:now};
+    if(D.editId){const i=flights.findIndex(f=>f.id===D.editId);if(i>=0)flights[i]=rec;else flights.push(rec)}else flights.push(rec);
+    if(!me){me=base[ME_K];store(KM,me)}
+    persist();renderHome();show('home');toast(D.editId?'Day updated':`Day saved · ${a.length-1} legs`);return}
   const made=D.legs.map((l,i)=>{const block=legMin(l.bh,l.bm);const night=l.cond==='night'?block:l.cond==='mix'?legMin(l.nh,l.nm):0;
     return{id:D.editId||('f'+stamp+i),...base,dep:tr(l.dep).toUpperCase(),arr:tr(l.arr).toUpperCase(),block,air:legMin(l.ah,l.am),night,cond:l.cond,upd:now,...(l.flt?{flt:l.flt}:{}),...(D.tail?{tail:D.tail}:{})}});
   if(D.editId){const i=flights.findIndex(f=>f.id===D.editId);if(i>=0)flights[i]=made[0];else flights.push(made[0])}
   else flights.push(...made);
-  if(!me){me=base.sic;store(KM,me)}
+  if(!me){me=base[ME_K];store(KM,me)}
   if(D.tail&&base.reg){TAILS[D.tail]=base.reg;store(KT,TAILS)}
   persist();renderHome();show('home');
   toast(D.editId?'Flight updated':made.length>1?`${made.length} legs saved`:'Flight saved');
@@ -447,7 +518,7 @@ function copyText(txt,label){try{navigator.clipboard.writeText(txt).then(()=>toa
 async function download(txt,name,type){let framed=true;try{framed=window.self!==window.top}catch(e){}if(framed){showOut(txt);return}
   try{const file=new File([txt],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){showOut(txt)}}
-function guessMe(){if(me)return;const c={};for(const f of flights)if(f.sic){const k=nameCase(f.sic);c[k]=(c[k]||0)+1}const top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(top){me=top;store(KM,me)}}
+function guessMe(){if(me)return;const c={};for(const f of flights)if(f[ME_K]){const k=nameCase(f[ME_K]);c[k]=(c[k]||0)+1}const top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(top){me=top;store(KM,me)}}
 function restore(text){
   let data;try{data=JSON.parse(text)}catch(e){toast('Backup could not be read');return}
   const arr=Array.isArray(data)?data:(data&&Array.isArray(data.flights)?data.flights:null);
@@ -462,7 +533,7 @@ function restore(text){
 }
 $('#gear').onclick=()=>{
   openSheet(`<div class="sh-top"><h2>Settings</h2><button class="link" id="close">Close</button></div>
-  <label>Your name (pre-filled as FO)<input id="me" value="${esc(me)}" autocapitalize="words" autocomplete="name" placeholder="First Last"></label>
+  <label>Your name (pre-filled as ${ME_K==='pic'?'PIC':'FO'})<input id="me" value="${esc(me)}" autocapitalize="words" autocomplete="name" placeholder="First Last"></label>
   <h3 class="day">Google Sheets sync</h3>
   <p class="hint" id="syncSt2"></p>
   <label>Web app URL<input id="syU" value="${esc(SY.url)}" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url" ${NOAUTO} autocapitalize="off"></label>
@@ -518,7 +589,7 @@ function parseCrew(t){
   if(m=t.match(/Equipment\s*[:;]?\s*([A-Z0-9]{3})\b/i))r.eq=m[1].toUpperCase();
   return r;
 }
-const APPV='2.1';
+const APPV='2.4';
 /* WestJet tail number -> registration, from the B737 FOM section 1.5/1.6 (rev 048, Mar 2026) */
 const TAILTAB={"212":"FWCN","213":"GWBF","215":"GWBJ","216":"GWBT","217":"GWCM","218":"FWSF","219":"FWSO","220":"FWSV","221":"FWSX","222":"FWSY","223":"GWAZ","225":"GWJO","226":"FGWJ","227":"GCWJ","228":"FUWS","229":"GWJF","230":"FBWJ","233":"FMWJ","235":"GWBN","236":"GWBX","237":"GWCN","238":"GYWJ","239":"GMWJ","242":"GGWJ","243":"GWJG","246":"GQWJ","247":"GVWJ","248":"GUWJ","251":"FWSK","253":"FWSI","256":"GWSN","257":"GWSO","258":"GWSP","259":"GWSQ","261":"GSWJ","262":"FLWJ","263":"GWJT","265":"FKIW","266":"FIBW","301":"FRAX","302":"FNAX","303":"GXAX","305":"GRAX","306":"FRYV","307":"GCAM","308":"FNWD","309":"GZSG","310":"GEHF","311":"GAMQ","312":"FCTK","313":"GDDR","315":"FHCM","316":"GWLK","317":"GRAG","318":"FXWJ","319":"FEWJ","320":"GLWS","321":"FZWS","322":"FBWS","323":"GIWJ","325":"FQGG","326":"GPFT","327":"GTSW","328":"FXYK","329":"GFJD","330":"FIBA","331":"GXWJ","332":"GEWJ","333":"GUWS","335":"GKWJ","336":"GSWJ","337":"FKWS","338":"GRWS","339":"GWJJ","340":"GWJN","341":"GWJQ","342":"GWJU","343":"GWSB","345":"GWSI","346":"GWSJ","347":"GWSY","348":"GIZG","349":"GYYS","350":"GIIZ","351":"GKOX","352":"GLOM","353":"GMRO","355":"GFIG","356":"GERB","357":"GBEU","373":"GFVN","375":"GFJM","376":"GFVX","377":"GFJO","378":"GFJQ","379":"GFVE","380":"GJKK","381":"GISM","382":"GYLP","383":"GLVU","385":"GXJR","386":"GORP","387":"GULN","388":"GUUL","389":"FULJ","390":"FAXD","391":"FTXE","392":"FTXF","393":"FMXG","395":"GMXH","396":"FZXI","397":"FMXA","398":"GMXB","399":"FYXC","802":"GJWS","803":"GZWS","805":"GWSA","806":"GWBL","807":"FAWJ","808":"GWWJ","809":"GWSR","810":"GWSV","811":"FWSE","812":"GWSZ","813":"GWSX","815":"FKWJ","816":"FCNW","817":"FWVJ","818":"GWRG","819":"FWIJ","820":"GAWS","821":"FRWA","822":"FBWI","823":"GKWA","825":"GVWA","826":"FUSM","827":"FWJS","828":"GWBU","829":"FKRF","830":"GWUX","831":"GJLZ","832":"FCSX","833":"FDMB","835":"FUMF","836":"FUCS","837":"FUJR","838":"GDMP","839":"FPLS","840":"GXRW","841":"FONK","842":"FLBV","843":"FYBK","845":"FLSF","846":"FYPB","847":"GNDG","848":"GYSD","849":"FZRM","850":"GRTB","851":"FXMS","852":"GOCD","853":"GJLS","860":"FJWS","861":"FTWJ","862":"GWJE","870":"FJVE","871":"GOWG","872":"GNCH","873":"FFPH","875":"GFEH","876":"FPRP","877":"FYJD","878":"GBZS","879":"GLRN"};
 const KT='logbook.tails';let TAILS=load(KT,{})||{};
@@ -589,7 +660,38 @@ async function pasteShot(){
   <label class="btn ghost file wide" style="margin-top:12px">Choose from Photos<input type="file" id="pzFile" accept="image/*" hidden></label>`);
   $('#pzFile').onchange=e=>{const f=e.target.files[0];if(f)readShot(f)};
 }
-document.addEventListener('paste',e=>{if($('#wiz').hidden||!D||D.mode!=='flight')return;const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();readShot(f)}});
+document.addEventListener('paste',e=>{if(!CFG.crewview||$('#wiz').hidden||!D||D.mode!=='flight')return;const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();readShot(f)}});
+
+/* Whole-day entry (CFG.dayMode 'route'): airports in order + total block/air for the day, in decimals; saved as one record */
+const isRouteDay=()=>CFG.dayMode==='route'&&D&&D.mode==='day';
+const apts=s=>String(s||'').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+const decMin=s=>{s=tr(s).replace(',','.');if(!s)return null;if(!/^\d{1,2}(\.\d)?$|^\.\d$/.test(s))return NaN;return Math.round(parseFloat(s)*60)};
+function topAirports(){const c={};for(const f of flights){const a=f.route?f.route.split('-'):[f.dep,f.arr];for(const x of a)if(x)c[x]=(c[x]||0)+1}return Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,8)}
+function routeLine(){const a=apts(D.route),n=Math.max(0,a.length-1);return a.length?`${a.join(' → ')} · ${n} leg${n===1?'':'s'}`:'Type the airports in order, separated by spaces, or tap them below.'}
+function dayVals(){const a=apts(D.route),b=decMin(D.bd),air=decMin(D.ad),nd=decMin(D.nd);const T=b&&!isNaN(b)?tenths(b):null;
+  const N=T==null?0:D.cond==='night'?T:D.cond==='mix'&&nd&&!isNaN(nd)?Math.min(tenths(nd),T):0;return{a,legs:Math.max(0,a.length-1),T,A:air&&!isNaN(air)?tenths(air):null,N}}
+function dayPreview(){const v=dayVals();if(v.T==null)return'<span class="m">Enter the block time for the whole day, e.g. 4.6</span>';
+  return `Block ${dec(v.T)} <span class="m">· air ${v.A!=null?dec(v.A):'—'} · day ${dec(v.T-v.N)} · night ${dec(v.N)} · ${v.legs} leg${v.legs===1?'':'s'}</span>`}
+function taxiDayChips(){const v=dayVals();if(v.T==null||v.legs<1)return'';
+  return [1,2,3].map(t=>`<button type="button" class="chip" data-dtaxi="${t*v.legs}">−${dec(t*v.legs)} <span class="m">(${dec(t)}/leg)</span></button>`).join('')}
+function routeStep(){const top=topAirports();
+  return `<h2>The day</h2>
+  <label>Airports, in order${inp('route','class="up" placeholder="CYQB CYVO CYUL CYQB" autocapitalize="characters" '+NOAUTO)}</label>
+  ${top.length?`<div class="chips">${top.map(c=>`<button type="button" class="chip" data-apt="${esc(c)}">+ ${esc(c)}</button>`).join('')}</div>`:''}
+  <p class="hint" id="rtv">${esc(routeLine())}</p>
+  <div class="row2"><label>Block time<input data-k="bd" value="${esc(D.bd)}" inputmode="decimal" placeholder="4.6" ${NOAUTO}></label>
+  <label>Air time<input data-k="ad" value="${esc(D.ad)}" inputmode="decimal" placeholder="3.9" ${NOAUTO}></label></div>
+  <div class="chips" id="txc">${taxiDayChips()}</div>
+  <div class="chips">${[['day','Day'],['night','Night'],['mix','Day + night']].map(([v,t])=>`<button type="button" class="chip${D.cond===v?' on':''}" data-dcond="${v}">${t}</button>`).join('')}</div>
+  ${D.cond==='mix'?`<label>Of which night time<input data-k="nd" value="${esc(D.nd)}" inputmode="decimal" placeholder="1.2" ${NOAUTO}></label>`:''}
+  <p class="pv" id="dpv">${dayPreview()}</p>`}
+function checkDay(){const a=apts(D.route);
+  if(a.length<2)return'Enter at least two airports.';if(a.some(c=>!/^[A-Z0-9]{3,4}$/.test(c)))return'Check the airport codes (3 or 4 letters).';
+  const b=decMin(D.bd);if(b==null)return'Enter the block time, e.g. 4.6';if(isNaN(b)||b<=0)return'Block time must look like 4.6';
+  const air=decMin(D.ad);if(air==null)return'Enter the air time, e.g. 3.9';if(isNaN(air))return'Air time must look like 3.9';if(air>b)return'Air time is longer than block time.';
+  if(D.cond==='mix'){const n=decMin(D.nd);if(n==null||isNaN(n)||n<=0)return'Enter the night time, e.g. 1.2';if(n>b)return'Night time is longer than block time.'}
+  return''}
+if(CFG.dayMode==='route'){const s=$('#addD small');if(s)s.textContent='Whole day: airports and total time'}
 
 /* Google Sheets sync: the whole logbook is sent each time, so an offline change is never lost:
    it stays marked "dirty" and goes out as soon as the phone is back online. */
